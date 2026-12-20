@@ -61,3 +61,25 @@ test('the last step subtracts the starting declaration before ranking', () => {
   });
   assert.equal(Race.money(-.001,1,true),'₹0.0');
 });
+
+test('the link preview fits in 600 kB and uses the same first frame as the download', () => {
+  const page = read('index.html');
+  const root = 'https://jeevanmr.com/karnataka-mla-assets/';
+  const preview = readFileSync(file('preview.gif'));
+  const full = readFileSync(file('karnataka-mla-assets.gif'));
+  for (const img of [preview,full]) {
+    assert.equal(img.toString('ascii',0,6),'GIF89a');
+    assert.equal(img.readUInt16LE(6),1200);
+    assert.equal(img.readUInt16LE(8),630);
+    assert.ok(img.includes('NETSCAPE2.0'));
+  }
+  assert.ok(preview.length < 600000);
+  const ext = Buffer.from([0x21,0xf9,4]);
+  const first = preview.indexOf(ext);
+  const next = preview.indexOf(ext,first+ext.length);
+  assert.ok(first > 0 && next > first);
+  assert.ok(preview.subarray(0,next).equals(full.subarray(0,next)));
+  assert.ok(page.includes('property="og:image" content="'+root+'preview.gif"'));
+  assert.ok(page.includes('name="twitter:image" content="'+root+'preview.gif"'));
+  assert.ok(page.includes('href="karnataka-mla-assets.gif" download='));
+});

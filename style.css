@@ -101,6 +101,7 @@ input[type=range]::-moz-range-thumb{width:.78rem;height:.78rem;border:2px solid 
 .face img{display:block;max-height:100%;max-width:100%;height:100%;width:auto;object-fit:contain;filter:saturate(.72)}
 .label{padding-right:.72rem}
 .name{display:block;font-size:clamp(.94rem,1.33vw,1.12rem);line-height:1.13;letter-spacing:-.023em;font-weight:620}
+.row[data-incomplete] .name::after{content:'*';margin-left:.1em}
 .row button:hover .name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .seat{display:block;font-size:clamp(.77rem,1vw,.88rem);color:var(--muted);line-height:1.25;margin-top:.11rem}
 .plot{height:100%;display:flex;align-items:center;border-left:1px solid #98a8ae;background:repeating-linear-gradient(to right,transparent 0 calc(24.242424% - 1px),#e0e4df calc(24.242424% - 1px) 24.242424%)}
@@ -110,6 +111,7 @@ input[type=range]::-moz-range-thumb{width:.78rem;height:.78rem;border:2px solid 
 .amount{position:absolute;top:50%;transform:translateY(-50%);left:100%;padding-left:.52rem;color:var(--ink);font-weight:655}
 .row[data-lead] .amount,.negative{color:var(--red)!important}
 .caption{align-items:baseline;justify-content:space-between;gap:1.35rem;padding-top:.6rem;color:var(--muted);font-size:.848rem;line-height:1.45}
+.notice{display:inline-block}
 .caption button{white-space:nowrap;text-decoration:underline;text-underline-offset:.16em;font-weight:530}
 .reader{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
 dialog{position:fixed;margin:auto;padding:2rem 2.1rem 1.75rem;width:min(92%,34rem);max-height:90svh;border:1px solid var(--ink);border-top:4px double var(--ink);color:var(--ink);background:var(--paper)}

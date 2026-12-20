@@ -127,7 +127,8 @@ const RACERS = [
         "won": true,
         "party": "INC",
         "folder": 2008,
-        "id": 221
+        "id": 221,
+        "partial": true
       },
       {
         "year": 2013,

@@ -76,4 +76,4 @@ node scripts/render-gif.cjs
 node scripts/score.cjs | ffmpeg -f f32le -ar 44100 -ac 2 -i - -b:a 160k -metadata title='Assembly Run' -metadata comment='Original race theme' -y race.mp3
 ```
 
-The downloadable GIF uses fixed lanes for readability, with the changing rank on the left. The final ranking doubles as the first frame for link previews that show a still image.
+The downloadable GIF uses fixed lanes for readability, with the changing rank on the left. The final ranking doubles as the first frame for link previews that show a still image. The [smaller GIF](preview.gif) used in link previews runs through the same election stops at a faster pace and stays under 600 kB.

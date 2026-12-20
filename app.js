@@ -11,7 +11,7 @@
   const legend = $('legend'), raceLegend = legend.textContent;
   const timeline = document.querySelector('.timeline');
   let time = 0, playing = false, enabled = false, origin = 0, raf = 0, resumeAfter = false;
-  let autoplay, previousFrame, shareTimeout;
+  let autoplay, previousFrame, shareTimeout, pendingStart = true;
   music.volume = .55;
   const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
   const icon = (button, name) => button.querySelector('use').setAttribute('href', '#i-' + name);
@@ -32,12 +32,13 @@
     const button = find('button');
     find('img').src = 'portraits/head-' + p.last.id + '.webp';
     text(find('.name'), p.name);
+    el.toggleAttribute('data-incomplete', Boolean(p.first.partial));
     text(find('.first'), money(p.first.rupees / 1e7));
     button.setAttribute('aria-label', p.name + ', ' + p.seat + ', ' + p.first.year + ' to ' + p.last.year +
       '. Added ' + money(p.gain / 1e7) + ' crore. See declarations');
     button.addEventListener('click', () => showRecord(p));
     $('lanes').append(el);
-    return {el, button, seat:find('.seat'), plot:find('.plot'), place:find('.place'),
+    return {el, button, seat:find('.seat'), bar:find('.bar'), place:find('.place'),
       amount:find('.amount'), change:find('.change')};
   });
 
@@ -64,7 +65,7 @@
     text($('measure'), result ? 'Rupees added' : closing ? 'Less starting assets' : 'Declared assets');
     text($('lastLabel'), result ? 'Last' : 'Change');
     text(legend, result ?
-      'Last filing minus first, including gaps in office and elections lost. Select an MLA for the exact rupee amounts.' :
+      'Last filing minus first, including losses and gaps in office. Select a name for exact amounts.' :
       raceLegend);
     const pos = Math.min(finish,time);
     slider.value = pos;
@@ -90,9 +91,9 @@
         r.el.toggleAttribute('data-lead',rank === 0);
         r.el.setAttribute('aria-posinset', String(rank+1));
         // Move each bar between rank slots when its value passes another.
-        if (swapping && active && r.plot.animate) {
+        if (swapping && active && r.bar.animate) {
           const shift = old - rank;
-          r.plot.animate([{transform:'translateY(' + 100 * shift + '%)'}, {transform:'translateY(0)'}],
+          r.bar.animate([{transform:'translateY(calc(' + shift + ' * var(--lane)))'}, {transform:'translateY(0)'}],
             {duration:Math.min(360,180+Math.abs(shift)*45), easing:'cubic-bezier(.2,.6,.35,1)'});
         }
       }
@@ -103,8 +104,8 @@
         year > p.last.year ? 'Last filed ' + p.last.year : 'From ' + p.first.year;
       text(r.seat, p.seat + ' · ' + detailYear);
       const barValue = active ? amount : base;
-      r.el.style.setProperty('--length', Math.max(0,100*barValue/cap).toFixed(4)+'%');
-      r.el.style.setProperty('--base-length', (active && amount ? 100*row.start/amount : 100).toFixed(4)+'%');
+      r.bar.style.setProperty('--length', Math.max(0,100*barValue/cap).toFixed(4)+'%');
+      r.bar.style.setProperty('--base-length', (active && amount ? 100*row.start/amount : 100).toFixed(4)+'%');
       const tip = money(barValue, result ? 2 : 1, result);
       text(r.amount, tip);
       r.change.classList.toggle('negative', !compact.matches && active && !result && gain < 0);
@@ -142,6 +143,7 @@
   music.addEventListener('loadedmetadata', () => { music.currentTime = time; });
 
   function pause() {
+    pendingStart = false;
     clearTimeout(autoplay);
     cancelAnimationFrame(raf);
     playing = false;
@@ -159,6 +161,7 @@
     raf = requestAnimationFrame(tick);
   }
   function start() {
+    pendingStart = false;
     clearTimeout(autoplay);
     if (playing) return;
     if (time >= finish) {time = 0; previousFrame = undefined;}
@@ -171,7 +174,7 @@
   }
   function seek(sec) {
     pause();
-    rows.forEach(r => r.plot.getAnimations?.().forEach(animation => animation.cancel()));
+    rows.forEach(r => r.bar.getAnimations?.().forEach(animation => animation.cancel()));
     time = Math.min(finish,Math.max(0,sec));
     render();
     updateButtons();
@@ -196,8 +199,13 @@
     const step = next ? stops.find(([t]) => t > time+.01) : [...stops].reverse().find(([t]) => t < time-.01);
     if (step) seek(step[0]);
   };
+  function scheduleStart() {
+    clearTimeout(autoplay);
+    if (pendingStart && !document.hidden) autoplay = setTimeout(start,550);
+  }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pause();
+    if (document.hidden && playing) pause();
+    else scheduleStart();
   });
   compact.addEventListener('change',render);
   reduced.addEventListener('change', () => { if (reduced.matches) seek(finish); });
@@ -273,6 +281,6 @@
   else {
     render();
     updateButtons();
-    autoplay = setTimeout(() => { if (!document.hidden && !detail.open) start(); },550);
+    scheduleStart();
   }
 })();

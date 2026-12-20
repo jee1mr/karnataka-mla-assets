@@ -88,6 +88,9 @@ def chart_data(ranked):
             raise ValueError(f'Review same-year races for {name}')
         points = [dict(year=r['year'], rupees=r['assets_rs'], won=bool(r['won']),
                        party=r['party'], folder=r['folder_year'], id=r['id']) for r in group]
+        # ADR flags a missing immovable-property page in this 2008 record.
+        if (points[0]['folder'], points[0]['id']) == (2008, 221):
+            points[0]['partial'] = True
         output.append(dict(name=name, seat=seat, gain=change, points=points))
     return output
 

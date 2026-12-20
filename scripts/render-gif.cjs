@@ -55,7 +55,7 @@ function draw(t) {
     const w = Math.round(40*face.width/face.height);
     c.drawImage(face,Math.round(80-w/2),cy-20,w,40);
     type(rank ? String(rank) : '–',41,cy+6,19,emphasis?750:520,emphasis?vermilion:muted,'center');
-    type(p.name,111,cy-1,20,640,active?ink:muted,'left','Plex',249);
+    type(p.name+(p.first.partial?'*':''),111,cy-1,20,640,active?ink:muted,'left','Plex',249);
     type(p.first.year+'–'+p.last.year,111,cy+16,14,510,muted);
     const len = Math.round(span*r.amount/Race.cap);
     const init = Math.round(span*r.start/Race.cap);
@@ -72,9 +72,9 @@ function draw(t) {
     rect(28,Math.round(cy+step/2),1144,1,faint);
   });
   rect(28,593,1144,1,ink);
-  type(result ? 'ADR / MyNeta   ·   Declared family assets from first to last available filing, including gaps' :
-       'ADR / MyNeta   ·   Pale bars show starting assets. Values between filings are illustrative.',
-       28,618,16,480,muted);
+  type(result ? 'ADR / MyNeta   ·   Declared family assets, first to last filing   ·   *Page missing in Haris’s 2008 record' :
+       'ADR / MyNeta   ·   Values between filings are illustrative   ·   *Page missing in Haris’s 2008 record',
+       28,618,16,480,muted,'left','Plex',843);
   type('jeevanmr.com/karnataka-mla-assets',1170,618,16,620,ink,'right');
   return c.getImageData(0,0,W,H).data;
 }
@@ -96,9 +96,15 @@ async function mainGif() {
   // One palette keeps the unchanging artwork identical in every frame.
   const samples = Buffer.concat([Race.finish,0,10.4,16.8].map(t=>Buffer.from(draw(t))));
   const palette = quantize(samples,255);
+  encode(palette, 'karnataka-mla-assets.gif', 5, 1);
+  // The short loop keeps all the election stops and the same first frame.
+  // Fewer updates and a faster run put the link preview under 600 kB.
+  encode(palette, 'preview.gif', 25, 2.5);
+}
+
+function encode(palette, filename, stride, speed) {
   const transparentIndex = palette.length;
   const encoder = GIFEncoder();
-  const stride = 5; // hundredths of a second
   const start = draw(Race.finish);
   const toIndex = frame => applyPalette(frame,palette);
   let previous = toIndex(start), delay = 175, first = true;
@@ -110,8 +116,9 @@ async function mainGif() {
     });
     first=false;
   }
-  for(let cs=0;cs<=Math.round(Race.finish*100);cs+=stride){
-    const current=toIndex(draw(cs/100));
+  const ticks = Math.ceil(Race.finish*100/stride);
+  for(let tick=0; tick<=ticks; tick++){
+    const current=toIndex(draw(Math.min(Race.finish,tick*stride/100)));
     const next = new Uint8Array(current.length);
     let changed = false;
     for (let i=0;i<next.length;i++){
@@ -121,9 +128,11 @@ async function mainGif() {
     if (changed) {
       flush(); pending=next; previous=current; delay=0;
     }
-    delay+=stride;
+    delay+=stride/speed;
   }
   delay+=185; flush(); encoder.finish();
-  fs.writeFileSync(file('karnataka-mla-assets.gif'),encoder.bytes());
+  const data=encoder.bytes();
+  if (filename==='preview.gif' && data.length>=600000) throw Error('Link preview must stay below 600 kB');
+  fs.writeFileSync(file(filename),data);
 }
 mainGif().catch(error=>{console.error(error);process.exitCode=1});
