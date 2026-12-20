@@ -6,22 +6,22 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#fffdf8">
   <title>Which Karnataka MLAs gained the most? · 2008–2023</title>
-  <meta name="description" content="The ten biggest increases in Karnataka MLAs’ declared family assets, from their first available Assembly affidavit to their last. Watch the race or download the GIF.">
+  <meta name="description" content="Compare the ten largest increases in family assets in linked Karnataka Assembly declarations from 2008 to 2023. See each MLA’s starting amount, election history and sources.">
   <link rel="canonical" href="https://jeevanmr.com/karnataka-mla-assets/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Jeevan M R">
   <meta property="og:url" content="https://jeevanmr.com/karnataka-mla-assets/">
   <meta property="og:title" content="Which Karnataka MLAs gained the most?">
-  <meta property="og:description" content="Watch the ten biggest increases in declared family assets from the first to last available Assembly affidavit, 2008–2023.">
+  <meta property="og:description" content="The ten biggest rises in declared family assets across linked Karnataka Assembly filings, 2008–2023.">
   <meta property="og:image" content="https://jeevanmr.com/karnataka-mla-assets/preview.gif">
   <meta property="og:image:secure_url" content="https://jeevanmr.com/karnataka-mla-assets/preview.gif">
   <meta property="og:image:type" content="image/gif">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Karnataka’s ten biggest MLA asset gains. D. K. Shivakumar added ₹1,338 crore and M. T. B. Nagaraj added ₹1,139 crore.">
+  <meta property="og:image:alt" content="Karnataka Assembly, 2008–2023. Declared family assets rose ₹1,338 crore for D. K. Shivakumar and ₹1,139 crore for M. T. B. Nagaraj in the filings compared.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Which Karnataka MLAs gained the most?">
-  <meta name="twitter:description" content="Ten MLAs, ranked by rupees added from first to last available Assembly affidavit.">
+  <meta name="twitter:description" content="Ten MLAs ranked by rupees added across linked Assembly declarations, 2008–2023.">
   <meta name="twitter:image" content="https://jeevanmr.com/karnataka-mla-assets/preview.gif">
   <meta name="twitter:image:alt" content="The ten largest increases in declared family assets in Karnataka Assembly elections, 2008–2023.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffcb35' d='M0 0h40v20H0z'/%3E%3Cpath fill='%23be3728' d='M0 20h40v20H0z'/%3E%3Cpath d='M7 10h16M7 17h26M7 24h21M7 31h20' stroke='%2311253b' stroke-width='3'/%3E%3C/svg%3E">
@@ -49,7 +49,7 @@
       <div class="mast">
         <p class="kicker"><i aria-hidden="true"></i>Karnataka Assembly <span>2008–2023</span></p>
         <h1>Which MLAs gained the most?</h1>
-        <p class="sub">The 10 biggest rises in declared family assets, from first to last available affidavit.</p>
+        <p class="sub">The 10 biggest rises in declared family assets. <button type="button" id="coverage" aria-haspopup="dialog">Why 2008?</button></p>
       </div>
       <img class="building" src="soudha.svg" alt="" width="496" height="129">
     </header>
@@ -81,7 +81,7 @@
         <div class="scale">
           <span style="--v:0">0</span><span style="--v:400">400</span><span style="--v:800">800</span><span style="--v:1200">1,200</span><span style="--v:1600">1,600</span>
         </div>
-        <span class="number first">First</span><span class="number" id="lastLabel">Change</span>
+        <span class="number first">Start</span><span class="number" id="lastLabel">Change</span>
       </div>
       <div class="lanes" id="lanes" role="list" aria-label="Ten MLAs. Select a name to see their declarations."></div>
       <p class="reader" aria-live="polite" id="announcement"></p>
@@ -97,10 +97,34 @@
     <button class="close" aria-label="Close" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
     <div id="info"></div>
   </dialog>
+  <template id="sathanur">
+    <section class="earlier">
+      <h3>Sathanur · 2004</h3>
+      <p><a href="https://www.newindianexpress.com/states/karnataka/2019/Sep/09/dks-behind-bars-kanakapura-midas-loses-his-touch-2030987.html">The New Indian Express</a> reported that D. K. Shivakumar declared <strong>₹7.98 crore</strong>. Using that figure brings the increase to about <strong>₹1,405.82 crore</strong> by 2023.</p>
+      <p>The <a href="https://web.archive.org/web/20190904183607/http://affidavitarchive.nic.in/Affidavit/AE2004_Affidavits/karnataka/92/SHIVAKUMAR%20D%20K/SHIVAKUMAR_D_K.html">Election Commission archive</a> lists 13 pages of assets and liabilities. The scans were missing, so I couldn’t check which family members the figure covers. The race uses his 2008 Kanakapura filing.</p>
+      <p>Shivakumar first contested Sathanur in <a href="https://web.archive.org/web/20101006143216id_/http://eci.nic.in/eci_main/StatisticalReports/SE_1985/Statistical%20Report%20Karnataka%201985.pdf#page=262">1985</a>, won it in <a href="https://web.archive.org/web/20101007070737id_/http://eci.nic.in/eci_main/StatisticalReports/SE_1989/Statistical%20Report%20karnataka%201989.pdf#page=267">1989</a> and won again in <a href="https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=270">2004</a>.</p>
+    </section>
+  </template>
+  <template id="period">
+    <h2 id="modalTitle">Why 2008?</h2>
+    <p>The linked Karnataka Assembly records used here begin in 2008. “Start” is each MLA’s earliest amount in this comparison. Some ran for office decades earlier.</p>
+    <div class="history"></div>
+    <p class="small">Earlier figures could change the order. M. T. B. Nagaraj <a href="https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=271">won Hosakote in 2004</a>, but his first comparable total here is from 2013. <a href="https://github.com/jee1mr/karnataka-mla-assets#earlier-elections">Read the 2004 research notes</a>.</p>
+  </template>
+  <template id="earlier-7330">
+    <p class="small">Nagaraj <a href="https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=271">won Hosakote in 2004</a>. The <a href="https://web.archive.org/web/20080217075749/http://www.eci.gov.in/AE2004_Affidavits/karnataka/99/NAGARAJU%20N/NAGARAJU%20N.html">official filing index</a> survives. I couldn’t recover a comparable total for 2004 or 2008, so his starting amount is from 2013.</p>
+  </template>
+  <template id="earlier-7225">
+    <p class="small"><a href="https://adrindia.org/sites/default/files/Karnataka_Background_Report_of_MLAs%26Candidates_2008.pdf#page=46">Karnataka Election Watch</a> lists ₹20.76 crore in 2004. Its 2008 figure differs from the family total above, so the earlier amount is shown separately.</p>
+  </template>
+  <template id="earlier-7284">
+    <p class="small"><a href="https://adrindia.org/sites/default/files/Karnataka_Background_Report_of_MLAs%26Candidates_2008.pdf#page=46">Karnataka Election Watch</a> lists ₹5.31 crore in 2004. Its 2008 figure differs from the family total above, so the earlier amount is shown separately.</p>
+  </template>
   <template id="notes">
     <h2 id="modalTitle">Sources &amp; credits</h2>
-    <p>Assets are the movable and immovable property declared by candidates, their spouses and dependants in <a href="https://www.myneta.info/state_assembly.php?state=Karnataka">ADR’s MyNeta archive</a>. Figures are in nominal rupees before liabilities. Select a name to see the individual records.</p>
-    <p>Each person won at least once. The ranking compares the first and last available Karnataka Assembly filings from 2008 to 2023, including by-elections, losses and gaps in office. The calculation uses full rupees before rounding. One crore is ₹1,00,00,000.</p>
+    <p>Each total includes movable assets and the market value of property declared for the candidate, spouse, dependants and any Hindu Undivided Family (HUF) share. The figures are in nominal rupees before liabilities.</p>
+    <p>I linked 422 election histories using <a href="https://www.myneta.info/state_assembly.php?state=Karnataka">ADR’s MyNeta archive</a> and checked the nine 2023 filings and two by-elections against <a href="https://affidavit.eci.gov.in/">Election Commission</a> scans. Select a name for individual records.</p>
+    <p>Each MLA won at least once. I subtracted the earliest total in the 2008–2023 data from the last, including losses and gaps in office. Earlier or missing filings could change the order. One crore is ₹1,00,00,000.</p>
     <p>The animation connects filings to show the race. In between, positions are illustrative. A stopped bar shows the last available filing. A change can reflect revaluation or differences in disclosure. It doesn’t establish how someone acquired assets or how much they gained in office.</p>
     <p><a href="https://github.com/jee1mr/karnataka-mla-assets#sources">Data, matching and photo credits</a> · <a href="https://jeevanmr.com/">Jeevan M R</a></p>
   </template>

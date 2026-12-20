@@ -42,7 +42,7 @@ function draw(t) {
   type('#',35,128,15,620,muted);
   type('MLA  /  FILING YEARS',111,128,15,620,muted);
   type(title+'  ·  ₹ CRORE',x,128,15,630,muted);
-  type('FIRST',1038,128,15,620,muted,'right');
+  type('START',1038,128,15,620,muted,'right');
   type(result ? 'LAST' : 'CHANGE',1168,128,15,620,muted,'right');
   rect(28,137,1144,1,'#abb4b6');
   for(let n=0;n<=1600;n+=400) rect(Math.round(x+span*n/Race.cap),138,1,455,n===0?'#a4b0b5':faint);
@@ -72,8 +72,8 @@ function draw(t) {
     rect(28,Math.round(cy+step/2),1144,1,faint);
   });
   rect(28,593,1144,1,ink);
-  type(result ? 'ADR / MyNeta   ·   Declared family assets, first to last filing   ·   *Page missing in Haris’s 2008 record' :
-       'ADR / MyNeta   ·   Values between filings are illustrative   ·   *Page missing in Haris’s 2008 record',
+  type(result ? 'ECI + ADR / MyNeta   ·   Family assets, last filing minus start   ·   *Haris’s 2008 record is incomplete' :
+       'ECI + ADR / MyNeta   ·   Values between filings are illustrative   ·   *Haris’s 2008 record is incomplete',
        28,618,16,480,muted,'left','Plex',843);
   type('jeevanmr.com/karnataka-mla-assets',1170,618,16,620,ink,'right');
   return c.getImageData(0,0,W,H).data;

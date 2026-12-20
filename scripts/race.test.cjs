@@ -29,6 +29,22 @@ test('every election stop lands on the exact rupees in its linked affidavits', (
   assert.equal(seen.size,36);
 });
 
+test('the 11 later filings link to the relevant pages in distinct ECI scans', () => {
+  const filings = Race.racers.flatMap(p => p.points).filter(x => x.year >= 2019);
+  assert.equal(filings.length,11);
+  assert.equal(new Set(filings.map(x => x.eci.url)).size,filings.length);
+  for (const {eci} of filings) {
+    assert.equal(new URL(eci.url).origin,'https://affidavit.eci.gov.in');
+    assert.match(eci.pages,/^\d+(?:(?:–|, )\d+)*$/);
+  }
+  const dk = Race.racers.find(p => p.last.id === 7433);
+  assert.equal(dk.last.eci.pages,'31');
+  assert.equal(dk.first.year, 2008);
+  const html = read('index.html');
+  assert.ok(html.includes('SHIVAKUMAR_D_K.html'));
+  assert.ok(html.includes(Race.money(dk.last.rupees / 1e7 - 7.98)));
+});
+
 test('all 10 lanes stay within the scale and only actual entrants are ranked', () => {
   const leads = new Set();
   for (let cs=0; cs<=Race.end*100; cs++) {
@@ -37,6 +53,7 @@ test('all 10 lanes stay within the scale and only actual entrants are ranked', (
     rows.forEach((r, i) => {
       assert.equal(r.active, y >= r.p.first.year);
       assert.equal(r.rank, r.active ? i+1 : 0);
+      assert.equal(r.base, r.p.first.rupees/1e7);
       assert.ok(r.amount >= 0 && r.amount <= Race.cap);
       assert.ok(r.start >= 0 && r.start <= r.amount);
       if (i && r.active) assert.ok(rows[i-1].amount >= r.amount);

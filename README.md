@@ -2,9 +2,9 @@
 
 [Watch the race](https://jeevanmr.com/karnataka-mla-assets/) · [Download the GIF](https://jeevanmr.com/karnataka-mla-assets/karnataka-mla-assets.gif)
 
-Which ten Karnataka MLAs reported the biggest increase in family assets between their first and last available Assembly election affidavits?
+Which ten Karnataka MLAs reported the biggest increase in family assets across linked Assembly election filings from 2008 to 2023?
 
-The bars start at each person's first declaration. Pale segments show that starting amount. The race follows total assets until the last election, then subtracts each starting amount. That changes the lead. M. T. B. Nagaraj has the largest final declaration in this group. D. K. Shivakumar has the largest increase.
+Each row keeps its starting year and amount visible, including on phones. The race follows declared assets until the last election, then subtracts each starting amount. That changes the lead. M. T. B. Nagaraj has the largest final declaration in this group. D. K. Shivakumar has the largest increase within the available records. Some of their earlier elections are missing from the comparison.
 
 ## Sources
 
@@ -22,6 +22,32 @@ The [Association for Democratic Reforms’ MyNeta archive](https://www.myneta.in
 | 8 | Byrathi Suresh | 416.80 | 648.15 | +231.35 | [2018](https://www.myneta.info/karnataka2018/candidate.php?candidate_id=7040) · [2023](https://www.myneta.info/Karnataka2023/candidate.php?candidate_id=7994) |
 | 9 | S. N. Subba Reddy | 86.42 | 313.62 | +227.20 | [2013](https://www.myneta.info/karnataka2013/candidate.php?candidate_id=1903) · [2018](https://www.myneta.info/karnataka2018/candidate.php?candidate_id=6376) · [2023](https://www.myneta.info/Karnataka2023/candidate.php?candidate_id=7115) |
 | 10 | R. V. Deshpande | 145.58 | 363.21 | +217.63 | [2008](https://www.myneta.info/karnatka2008/candidate.php?candidate_id=872) · [2013](https://www.myneta.info/karnataka2013/candidate.php?candidate_id=337) · [2018](https://www.myneta.info/karnataka2018/candidate.php?candidate_id=6194) · [2023](https://www.myneta.info/Karnataka2023/candidate.php?candidate_id=7284) |
+
+## Election Commission checks
+
+I downloaded the original Form 26 filings for all nine of the 2023 candidates in the chart and for the 2019 Hosakote and 2020 Rajarajeshwarinagar by-elections. The [transcription table](data/eci.csv) gives constituency numbers, page numbers, sums and direct Election Commission PDF links. To find a scan again, use the [candidate affidavit portal](https://affidavit.eci.gov.in/), choose the relevant Assembly election, Karnataka, phase 1 and the constituency, then select the contesting candidate.
+
+I added the movable asset totals and the current market value of immovable assets across all declared columns, including the family’s HUF share where shown. I counted each asset once. Purchase prices and construction costs are already reflected in market values. For example, on PDF page 31 of Shivakumar’s 2023 filing, ₹2,73,41,60,463 plus ₹11,40,38,41,941 gives ₹14,13,80,02,404.
+
+When I summed the self-acquired and inherited property entries in Part B, they differed by ₹1 from the Part A total in three filings. I used the explicit total in Part A for Nagaraj in 2019 (page 6) and 2023 (page 7), and Haris in 2023 (page 13). The check drops fractional rupees to match the whole-rupee snapshot. The 11 totals agree on that basis.
+
+## Earlier elections
+
+The first contest, the first sworn asset disclosure and the first comparable family total can fall in different years. The [Election Commission’s consolidated instructions](https://www.eci.gov.in/eci-backend/public/api/download?url=LMAhAK6sOPBp%2FNFF0iRfXbEB1EVSLT41NNLRjYNJJP1KivrUxbfqkDatmHy12e%2FzBiU51zPFZI5qMtjV1qgjFsi8N4zYcCRaQ2199MM81Qa176ObkRK%2FYuc66Fz2Dxa1CSv%2B1yJkuMeCkTzY9fhBvw%3D%3D#page=1) list the affidavit order of 27 March 2003. The 2004 Assembly election is the first Karnataka general election after that order. The earlier results below establish who contested and won. They contain no asset figures.
+
+**D. K. Shivakumar** contested Sathanur in [1985, page 262](https://web.archive.org/web/20101006143216id_/http://eci.nic.in/eci_main/StatisticalReports/SE_1985/Statistical%20Report%20Karnataka%201985.pdf#page=262), won it in [1989, page 267](https://web.archive.org/web/20101007070737id_/http://eci.nic.in/eci_main/StatisticalReports/SE_1989/Statistical%20Report%20karnataka%201989.pdf#page=267) and won again in [2004, page 270](https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=270). His [2004 Karnataka Chief Electoral Officer filing index](https://web.archive.org/web/20190904183607/http://affidavitarchive.nic.in/Affidavit/AE2004_Affidavits/karnataka/92/SHIVAKUMAR%20D%20K/SHIVAKUMAR_D_K.html) identifies Sathanur as Assembly constituency 92, candidate 3. It lists 13 asset and liability pages and two separate Form 26 pages. The 13 saved page wrappers point to JPEG scans. Those scans were missing from the archived copy I checked.
+
+[The New Indian Express](https://www.newindianexpress.com/states/karnataka/2019/Sep/09/dks-behind-bars-kanakapura-midas-loses-his-touch-2030987.html) reported ₹7.98 crore for 2004. [Hindustan Times](https://www.hindustantimes.com/india-news/the-rise-and-rise-of-dk-shivakumar-and-family-from-rs-7-crore-in-2004-to-rs-1178-crore-in-2019/story-e3KSKobwJ4qp4f6137yO2N.html) also put it around ₹7 crore. Using ₹7.98 crore as the start would give an increase of about ₹1,405.82 crore by 2023. I couldn’t verify which family columns the reported amount covers. The race therefore uses ₹75.60 crore from Kanakapura in 2008 and shows the Sathanur figure separately.
+
+**M. T. B. Nagaraj** won [Hosakote in 2004, page 271](https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=271). His [filing index](https://web.archive.org/web/20080217075749/http://www.eci.gov.in/AE2004_Affidavits/karnataka/99/NAGARAJU%20N/NAGARAJU%20N.html) lists the disclosures but I couldn’t recover the underlying images. The [2008 Hosakote records](https://www.myneta.info/karnatka2008/index.php?action=show_candidates&constituency_id=17) do not list him. The first figure in this series is ₹470.14 crore in 2013. An earlier total could change who leads.
+
+[Karnataka Election Watch’s June 2008 report, printed page 45, PDF page 46](https://adrindia.org/sites/default/files/Karnataka_Background_Report_of_MLAs%26Candidates_2008.pdf#page=46) also gives earlier amounts for three candidates whose later totals could affect the top ten. The 2008 amounts in the same comparison table differ from the linked 2008 family declarations. I kept these 2004 figures outside the race pending checks against the underlying asset pages.
+
+| Candidate and 2004 ECI result | KEW 2004 (₹ crore) | KEW 2008 (₹ crore) | Linked 2008 (₹ crore) |
+| --- | ---: | ---: | ---: |
+| [Anil H. Lad](https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=256) | 7.07 | 172.72 | [288.22](https://www.myneta.info/karnatka2008/candidate.php?candidate_id=363) |
+| [Shamanur Shivashankarappa](https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=258) | 20.76 | 50.15 | [45.32](https://www.myneta.info/karnatka2008/candidate.php?candidate_id=1099) |
+| [R. V. Deshpande](https://web.archive.org/web/20101006204912id_/http://eci.nic.in/eci_main/StatisticalReports/SE_2004/StatisticalReports_KT_2004.pdf#page=286) | 5.31 | 116.30 | [145.58](https://www.myneta.info/karnatka2008/candidate.php?candidate_id=872) |
 
 ## How the ranking works
 

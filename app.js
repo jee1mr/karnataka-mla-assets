@@ -27,14 +27,20 @@
       '<button type="button" aria-haspopup="dialog"><span class="face"><img alt="" width="48" height="52"></span>' +
       '<span class="label"><span class="name"></span><span class="seat"></span></span></button>' +
       '<div class="plot" aria-hidden="true"><div class="bar"><i class="base"></i><span class="amount"></span></div></div>' +
-      '<span class="number first" aria-hidden="true"></span><span class="number change" aria-hidden="true"></span>';
+      '<span class="number first" aria-hidden="true"><span class="start-value"></span><span class="start-year"></span></span>' +
+      '<span class="mobile-last" aria-hidden="true"></span><span class="number change" aria-hidden="true"></span>';
     const find = s => el.querySelector(s);
     const button = find('button');
     find('img').src = 'portraits/head-' + p.last.id + '.webp';
     text(find('.name'), p.name);
     el.toggleAttribute('data-incomplete', Boolean(p.first.partial));
-    text(find('.first'), money(p.first.rupees / 1e7));
-    button.setAttribute('aria-label', p.name + ', ' + p.seat + ', ' + p.first.year + ' to ' + p.last.year +
+    const first = money(p.first.rupees / 1e7), last = money(p.last.rupees / 1e7);
+    text(find('.start-value'), first);
+    text(find('.start-year'), String(p.first.year));
+    text(find('.mobile-last'), last + ' · ' + p.last.year);
+    find('.change').dataset.year = p.last.year;
+    button.setAttribute('aria-label', p.name + ', ' + p.seat + '. Started at ' + first +
+      ' crore in ' + p.first.year + '. Last declared ' + last + ' crore in ' + p.last.year +
       '. Added ' + money(p.gain / 1e7) + ' crore. See declarations');
     button.addEventListener('click', () => showRecord(p));
     $('lanes').append(el);
@@ -71,6 +77,7 @@
     slider.value = pos;
     timeline.style.setProperty('--progress', (pos/finish*100)+'%');
     if (result !== previousFrame?.result || closing !== previousFrame?.closing || previousFrame?.year !== year) {
+      $('lanes').toggleAttribute('data-result',result);
       slider.setAttribute('aria-valuetext', result ? 'Final gains' : closing ? 'Removing starting values' : String(year));
       steps.forEach(({sec,mark,b}, idx) => {
         mark.classList.toggle('done',pos >= sec);
@@ -99,10 +106,8 @@
       }
       r.el.toggleAttribute('data-ahead',!active);
       text(r.place, active ? String(rank+1) : '–');
-      const detailYear = !active ? 'Starts ' + p.first.year :
-        result ? p.first.year + '–' + p.last.year :
-        year > p.last.year ? 'Last filed ' + p.last.year : 'From ' + p.first.year;
-      text(r.seat, p.seat + ' · ' + detailYear);
+      const endNote = !result && year > p.last.year ? ' · Last filed ' + p.last.year : '';
+      text(r.seat, p.seat + endNote);
       const barValue = active ? amount : base;
       r.bar.style.setProperty('--length', Math.max(0,100*barValue/cap).toFixed(4)+'%');
       r.bar.style.setProperty('--base-length', (active && amount ? 100*row.start/amount : 100).toFixed(4)+'%');
@@ -215,6 +220,7 @@
     pause();
     $('info').replaceChildren(body);
     detail.showModal();
+    detail.scrollTop = 0;
   }
   function showRecord(p) {
     const body = document.createElement('div');
@@ -224,10 +230,26 @@
       p.points.map(x => '<tr><td><a target="_blank" rel="noopener" href="' + sourceUrl(x) + '">' + x.year +
         (x.year !== x.folder ? '¹' : '') + '</a></td><td>' + x.party + '</td><td>' + (x.won ? 'Won' : 'Lost') +
         '</td><td>' + price(x.rupees) + '</td></tr>').join('') +
-      '</tbody></table><p class="small">Each year links to the original MyNeta record.' +
+      '</tbody></table><p class="small">Years link to MyNeta.' +
       (p.points.some(x => x.year !== x.folder) ? ' ¹ By-election.' : '') + '</p>';
+    const scans = p.points.filter(x => x.eci);
+    if (scans.length) {
+      const line = document.createElement('p');
+      line.className = 'scans';
+      line.append('Election Commission PDFs');
+      for (const {year, eci} of scans) {
+        const link = document.createElement('a');
+        link.href = eci.url + '#page=' + parseInt(eci.pages, 10);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = year + (/^\d+$/.test(eci.pages) ? ' p. ' : ' pp. ') + eci.pages;
+        line.append(link);
+      }
+      body.append(line);
+    }
+    const history = p.last.id === 7433 ? $('sathanur') : $('earlier-' + p.last.id);
+    if (history) body.append(history.content.cloneNode(true));
     const notes = {
-      7330:'MyNeta’s linked Assembly declarations for Nagaraj begin in 2013. He also contested earlier elections.',
       7674:'ADR flags a missing page for immovable assets in the 2008 filing. The increase may be overstated.',
       7994:'The Hebbal filings list Suresh B S in 2018 and Suresha B S in 2023. Both record the same party, constituency and father’s name, with the age advancing five years.',
       6018:'The last available Assembly filing is from 2018. No later value is assumed.'
@@ -241,6 +263,11 @@
     showDialog(body);
   }
 
+  $('coverage').onclick = () => {
+    const period = $('period').content.cloneNode(true);
+    period.querySelector('.history').replaceWith($('sathanur').content.cloneNode(true));
+    showDialog(period);
+  };
   $('sources').onclick = () => showDialog($('notes').content.cloneNode(true));
   detail.querySelector('.close').onclick = () => detail.close();
   detail.addEventListener('click', ev => {
@@ -277,7 +304,11 @@
   };
   share.title = 'Share or copy the page link';
 
-  if (reduced.matches) seek(finish);
+  const sathanur = racers.find(p => p.last.id === 7433);
+  if (location.hash === '#sathanur' && sathanur) {
+    seek(finish);
+    showRecord(sathanur);
+  } else if (reduced.matches) seek(finish);
   else {
     render();
     updateButtons();

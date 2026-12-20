@@ -3,7 +3,9 @@ import argparse
 import csv
 import json
 from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -71,6 +73,25 @@ def load(through=2023):
             if g := row['comparison']:
                 links.append((groups.setdefault(g, key), key))
 
+    # Independently transcribed totals from the ECI's signed Form 26 PDFs.
+    # The comparison snapshot drops paise. Keep them in the source table.
+    with (ROOT / 'data/eci.csv').open(encoding='utf-8') as f:
+        for row in csv.DictReader(f):
+            year = int(row['year'])
+            if year > through:
+                continue
+            key = int(row['folder_year']), int(row['id'])
+            record = records[key]
+            url = urlsplit(row['pdf_url'])
+            if (url.scheme != 'https' or url.netloc != 'affidavit.eci.gov.in'
+                    or not url.path.startswith('/affidavit-pdf-download/')
+                    or not row['pages'] or 'eci' in record or record['year'] != year):
+                raise ValueError(f'Check ECI source for {key}')
+            total = Decimal(row['movable_rs']) + Decimal(row['immovable_rs'])
+            if int(total) != record['assets_rs']:
+                raise ValueError(f'ECI total {total} disagrees with filing {key}')
+            record['eci'] = dict(url=row['pdf_url'], pages=row['pages'])
+
     # Use ADR's direct recontest links as well. Some profiles omit them.
     with (ROOT / 'data/links.csv').open(encoding='utf-8') as f:
         for row in csv.DictReader(f):
@@ -88,6 +109,9 @@ def chart_data(ranked):
             raise ValueError(f'Review same-year races for {name}')
         points = [dict(year=r['year'], rupees=r['assets_rs'], won=bool(r['won']),
                        party=r['party'], folder=r['folder_year'], id=r['id']) for r in group]
+        for point, record in zip(points, group):
+            if 'eci' in record:
+                point['eci'] = record['eci']
         # ADR flags a missing immovable-property page in this 2008 record.
         if (points[0]['folder'], points[0]['id']) == (2008, 221):
             points[0]['partial'] = True
