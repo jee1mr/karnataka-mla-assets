@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 496 129" width="496" height="129">
+  <title>Vidhana Soudha, Bengaluru</title>
+  <defs>
+    <pattern id="shade" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path stroke="#22374a" stroke-width="1.1" d="M0 0V3"/>
+    </pattern>
+    <g id="window" fill="#253c50">
+      <path d="M1 0h7v10H1zM1 33V19a3.5 3.5 0 0 1 7 0v14zm1 6h5v5H2z"/>
+      <path stroke="#fdfbf5" d="M5 2v9M5 17v17M1 24h8" stroke-width=".7"/>
+      <path d="M0 14l4-3 5 3M1 34h7" fill="none" stroke="#253c50" stroke-width="1.2"/>
+      <path d="M0-6v-3h1v-2h1v5zM4-7l1-4 2 4"/>
+    </g>
+    <g id="pair">
+      <use xlink:href="#window"/>
+      <use xlink:href="#window" x="10"/>
+    </g>
+    <g id="wing">
+      <path d="M2 69h177v47H2z" fill="#fffdf7"/>
+      <path d="M0 67h179M0 80h179M0 103h179M0 114h179M1 117h179" stroke="#21374a" stroke-width="2"/>
+      <path d="M2 68h177v5H2zM2 84h177v5H2z" fill="url(#shade)"/>
+      <use xlink:href="#pair" x="3" y="70"/>
+      <use xlink:href="#pair" x="23" y="70"/>
+      <use xlink:href="#pair" x="43" y="70"/>
+      <use xlink:href="#pair" x="63" y="70"/>
+      <use xlink:href="#pair" x="83" y="70"/>
+      <use xlink:href="#pair" x="103" y="70"/>
+      <use xlink:href="#pair" x="123" y="70"/>
+      <use xlink:href="#pair" x="143" y="70"/>
+      <use xlink:href="#pair" x="163" y="70"/>
+    </g>
+    <g id="dome" fill="#fffdf7" stroke="#203549" stroke-linejoin="round" stroke-width="1.7">
+      <path d="M-26 44h52l-4 6v19h-44V50z"/>
+      <path d="M-21 46v-4q-3-13 16-20l5-5 6 5q18 7 15 20v4z"/>
+      <path d="M-19 35q6-5 19-5t20 5M-21 39q19-6 42 0M-20 42h40M-24 47h48M-22 52h44M-22 65h44M-7 22H7M-5 18H5M0 7v13" fill="none"/>
+      <path d="M-1 17l3 3q17 9 14 24H-8Q9 32-1 17M-22 50h44v12h-44z" fill="url(#shade)" stroke="none"/>
+      <path d="M-19 54v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7" stroke-width="2.3"/>
+      <path d="M-4 11l4-6 4 6-4 2z" fill="#203549"/>
+    </g>
+    <g id="tower">
+      <use xlink:href="#dome" x="-1" y="-3" transform="scale(.78)"/>
+      <path d="M-22 52h44l-4 6v29h-36V58z" fill="#fffdf7" stroke="#203549" stroke-width="1.6"/>
+      <path d="M-19 54h38M-16 59h32M-16 69h32M-19 72h38M-18 83h36" stroke="#203549" stroke-width="1.7"/>
+      <path d="M-18 57h36v5h-36zM-16 71h32v14h-32z" fill="url(#shade)"/>
+      <path d="M-5 83V73H5v10m-18-10v10m26-10v10" fill="#203549" stroke="#203549" stroke-width="2.4"/>
+      <circle r="4" cy="64" fill="none" stroke="#203549" stroke-width="1.7"/>
+      <circle r="1.5" cy="64" fill="#203549"/>
+    </g>
+    <g id="left">
+      <use xlink:href="#wing" x="6"/>
+      <use xlink:href="#tower" transform="translate(30 26) scale(1.08)"/>
+      <use xlink:href="#tower" transform="translate(185 35) scale(.93)"/>
+      <path d="M0 119h195M10 122h170M58 125h115M41 94v20M165 97v18" stroke="#203549" stroke-width="1.5"/>
+      <path d="M4 115h184v4H4z" fill="url(#shade)"/>
+    </g>
+    <g id="pillar" fill="#fffdf7" stroke="#203549" stroke-width="1.5">
+      <path d="M0 77h9l-2 5v24l2 4H0l2-4V82z"/>
+      <path d="M5 84v21M0 80h9M0 107h9" fill="none" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <use xlink:href="#left"/>
+  <use xlink:href="#left" transform="translate(496) scale(-1 1)"/>
+  <use xlink:href="#dome" x="248" y="-3"/>
+  <path d="M245 12l-2-6 2-4 2 3 1-5 3 4 2-2 1 5-3 5z" fill="#203549"/>
+  <path d="M202 65h92l11 5-6 5H197l-6-5z" fill="#fffdf7" stroke="#203549" stroke-width="1.8"/>
+  <path d="M196 70h104M203 67h90M199 73h98M213 64v-5m7 5v-6m56 6v-6m7 6v-5" stroke="#203549" stroke-width="1.5"/>
+  <path d="M198 76h100v34H198z" fill="#203549"/>
+  <path d="M198 85h100m-100 4h100m-100 13h100" stroke="#fffdf7" stroke-width=".85"/>
+  <use xlink:href="#pillar" x="199"/>
+  <use xlink:href="#pillar" x="214"/>
+  <use xlink:href="#pillar" x="229"/>
+  <use xlink:href="#pillar" x="258"/>
+  <use xlink:href="#pillar" x="273"/>
+  <use xlink:href="#pillar" x="288"/>
+  <path d="M238 66q10-15 20 0Z" fill="#fffdf7" stroke="#203549" stroke-width="1.6"/>
+  <circle fill="#203549" cx="248" cy="63.6" r="2.6"/>
+  <path d="M196 111h104m-108 3h112m-115 3h118m-122 3h126m-131 3h136m-142 3h148" fill="none" stroke="#203549" stroke-width="1.65"/>
+  <path d="M248 58V33" stroke="#203549" stroke-width="1.65"/>
+  <path d="M249 33q6 1 9 3t9 2v4q-5 0-9-2t-9-3z" fill="#d67431"/>
+  <path d="M249 37q6 1 9 3t9 2v4q-5 0-9-2t-9-3z" fill="#fffdf7"/>
+  <path d="M249 41q6 1 9 3t9 2v4q-5 0-9-2t-9-3z" fill="#26845a"/>
+  <circle cx="258" cy="42" r="1.35" fill="#203549"/>
+</svg>

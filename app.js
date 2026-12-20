@@ -1,0 +1,278 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 46rem)');
+  const { end, finish, stops, money, racers, cap } = Race;
+  const labels = {2008:'karnatka2008', 2013:'karnataka2013', 2018:'karnataka2018', 2023:'Karnataka2023'};
+  const minor = [2009, 2019, 2020];
+  const music = $('music'), play = $('play'), share = $('share'), sound = $('sound');
+  const slider = $('scrub'), detail = $('detail');
+  const legend = $('legend'), raceLegend = legend.textContent;
+  const timeline = document.querySelector('.timeline');
+  let time = 0, playing = false, enabled = false, origin = 0, raf = 0, resumeAfter = false;
+  let autoplay, previousFrame, shareTimeout;
+  music.volume = .55;
+  const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+  const icon = (button, name) => button.querySelector('use').setAttribute('href', '#i-' + name);
+  const sourceUrl = point => 'https://www.myneta.info/' + labels[point.folder] + '/candidate.php?candidate_id=' + point.id;
+  const price = rs => '₹' + rs.toLocaleString('en-IN');
+  const rows = racers.map(p => {
+    // Portraits are still photographs. Only the data marks animate.
+    const el = document.createElement('div');
+    el.className = 'row';
+    el.setAttribute('role','listitem');
+    el.setAttribute('aria-setsize','10');
+    el.innerHTML = '<span class="place" aria-hidden="true"></span>' +
+      '<button type="button" aria-haspopup="dialog"><span class="face"><img alt="" width="48" height="52"></span>' +
+      '<span class="label"><span class="name"></span><span class="seat"></span></span></button>' +
+      '<div class="plot" aria-hidden="true"><div class="bar"><i class="base"></i><span class="amount"></span></div></div>' +
+      '<span class="number first" aria-hidden="true"></span><span class="number change" aria-hidden="true"></span>';
+    const find = s => el.querySelector(s);
+    const button = find('button');
+    find('img').src = 'portraits/head-' + p.last.id + '.webp';
+    text(find('.name'), p.name);
+    text(find('.first'), money(p.first.rupees / 1e7));
+    button.setAttribute('aria-label', p.name + ', ' + p.seat + ', ' + p.first.year + ' to ' + p.last.year +
+      '. Added ' + money(p.gain / 1e7) + ' crore. See declarations');
+    button.addEventListener('click', () => showRecord(p));
+    $('lanes').append(el);
+    return {el, button, seat:find('.seat'), plot:find('.plot'), place:find('.place'),
+      amount:find('.amount'), change:find('.change')};
+  });
+
+  const steps = stops.map(([sec, label]) => {
+    const mark = document.createElement('i'), b = document.createElement('button');
+    mark.style.setProperty('--x', sec / finish * 100 + '%');
+    b.style.setProperty('--x', sec / finish * 100 + '%');
+    if (minor.includes(label)) b.className = mark.className = 'minor';
+    b.type = 'button';
+    b.textContent = label === 'Gain' ? 'Gains' : label;
+    b.setAttribute('aria-label', label === 'Gain' ? 'Show final ranking by rupees added' :
+      'Show ' + label + (minor.includes(label) ? ' by-election' : ' election'));
+    b.onclick = () => seek(sec);
+    $('ticks').append(mark);
+    $('years').append(b);
+    return {sec, mark, b};
+  });
+
+  function render() {
+    const frame = Race.frame(time);
+    const {year,result,closing} = frame;
+    const stage = result ? 'Final' : String(year);
+    text($('stage'), stage);
+    text($('measure'), result ? 'Rupees added' : closing ? 'Less starting assets' : 'Declared assets');
+    text($('lastLabel'), result ? 'Last' : 'Change');
+    text(legend, result ?
+      'Last filing minus first, including gaps in office and elections lost. Select an MLA for the exact rupee amounts.' :
+      raceLegend);
+    const pos = Math.min(finish,time);
+    slider.value = pos;
+    timeline.style.setProperty('--progress', (pos/finish*100)+'%');
+    if (result !== previousFrame?.result || closing !== previousFrame?.closing || previousFrame?.year !== year) {
+      slider.setAttribute('aria-valuetext', result ? 'Final gains' : closing ? 'Removing starting values' : String(year));
+      steps.forEach(({sec,mark,b}, idx) => {
+        mark.classList.toggle('done',pos >= sec);
+        b.classList.toggle('done',pos >= sec);
+        if (pos >= sec && pos < (steps[idx+1]?.sec ?? Infinity)) b.setAttribute('aria-current','step');
+        else b.removeAttribute('aria-current');
+      });
+    }
+
+    const swapping = playing && previousFrame && !reduced.matches &&
+      Math.abs(previousFrame.time - time) < .15;
+    frame.rows.forEach((row, rank) => {
+      const {p,active,value,amount,base,gain} = row;
+      const r = rows[p.i];
+      const old = Number(r.el.style.getPropertyValue('--position'));
+      if (old !== rank || !previousFrame) {
+        r.el.style.setProperty('--position', rank);
+        r.el.toggleAttribute('data-lead',rank === 0);
+        r.el.setAttribute('aria-posinset', String(rank+1));
+        // Move each bar between rank slots when its value passes another.
+        if (swapping && active && r.plot.animate) {
+          const shift = old - rank;
+          r.plot.animate([{transform:'translateY(' + 100 * shift + '%)'}, {transform:'translateY(0)'}],
+            {duration:Math.min(360,180+Math.abs(shift)*45), easing:'cubic-bezier(.2,.6,.35,1)'});
+        }
+      }
+      r.el.toggleAttribute('data-ahead',!active);
+      text(r.place, active ? String(rank+1) : '–');
+      const detailYear = !active ? 'Starts ' + p.first.year :
+        result ? p.first.year + '–' + p.last.year :
+        year > p.last.year ? 'Last filed ' + p.last.year : 'From ' + p.first.year;
+      text(r.seat, p.seat + ' · ' + detailYear);
+      const barValue = active ? amount : base;
+      r.el.style.setProperty('--length', Math.max(0,100*barValue/cap).toFixed(4)+'%');
+      r.el.style.setProperty('--base-length', (active && amount ? 100*row.start/amount : 100).toFixed(4)+'%');
+      const tip = money(barValue, result ? 2 : 1, result);
+      text(r.amount, tip);
+      r.change.classList.toggle('negative', !compact.matches && active && !result && gain < 0);
+      text(r.change, compact.matches ? (active ? tip : 'From ' + p.first.year) :
+        !active ? '–' : result ? money(value) : money(gain,1,true));
+    });
+    if (!playing || result !== previousFrame?.result || previousFrame?.year !== year) {
+      const lead = frame.rows[0];
+      text($('announcement'), stage + '. ' + lead.p.name + ' leads with ' +
+        money(lead.amount) + ' crore' + (result ? ' added.' : ' in assets.'));
+    }
+    previousFrame = frame;
+  }
+
+  function updateButtons() {
+    const action = time >= finish ? 'Replay' : playing ? 'Pause' : 'Play';
+    icon(play,action.toLowerCase());
+    play.title = action + ' race';
+    play.setAttribute('aria-label', play.title);
+    icon(sound,enabled ? 'sound' : 'mute');
+    sound.title = enabled ? 'Turn music off' : 'Turn music on';
+    sound.setAttribute('aria-pressed',String(enabled));
+  }
+
+  function syncMusic() {
+    if (!enabled || !playing) { music.pause(); return; }
+    if (music.readyState) music.currentTime = time;
+    music.play().catch(error => {
+      if (error.name === 'AbortError') return;
+      enabled = false;
+      updateButtons();
+      text($('announcement'),'Audio unavailable.');
+    });
+  }
+  music.addEventListener('loadedmetadata', () => { music.currentTime = time; });
+
+  function pause() {
+    clearTimeout(autoplay);
+    cancelAnimationFrame(raf);
+    playing = false;
+    music.pause();
+    updateButtons();
+  }
+  function tick(now) {
+    if (!playing) return;
+    time = Math.max(0,Math.min(end,(now-origin)/1000));
+    if (!previousFrame.result) {
+      render();
+      if (time >= finish) updateButtons();
+    }
+    if (time >= end) { pause(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    clearTimeout(autoplay);
+    if (playing) return;
+    if (time >= finish) {time = 0; previousFrame = undefined;}
+    origin = performance.now()-time*1000;
+    playing = true;
+    render();
+    updateButtons();
+    syncMusic();
+    raf = requestAnimationFrame(tick);
+  }
+  function seek(sec) {
+    pause();
+    rows.forEach(r => r.plot.getAnimations?.().forEach(animation => animation.cancel()));
+    time = Math.min(finish,Math.max(0,sec));
+    render();
+    updateButtons();
+  }
+  play.onclick = () => {
+    if (playing && time < finish) return pause();
+    if (playing) pause();
+    start();
+  };
+  sound.onclick = () => {
+    enabled = !enabled;
+    if (enabled && !playing && (time >= finish || time === 0)) { start(); return; }
+    updateButtons();
+    syncMusic();
+  };
+  slider.onpointerdown = pause;
+  slider.oninput = () => seek(Number(slider.value));
+  slider.onkeydown = ev => {
+    if (!ev.key.startsWith('Arrow')) return;
+    ev.preventDefault();
+    const next = ev.key === 'ArrowRight' || ev.key === 'ArrowUp';
+    const step = next ? stops.find(([t]) => t > time+.01) : [...stops].reverse().find(([t]) => t < time-.01);
+    if (step) seek(step[0]);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+  });
+  compact.addEventListener('change',render);
+  reduced.addEventListener('change', () => { if (reduced.matches) seek(finish); });
+
+  function showDialog(body) {
+    resumeAfter = playing && time < finish;
+    pause();
+    $('info').replaceChildren(body);
+    detail.showModal();
+  }
+  function showRecord(p) {
+    const body = document.createElement('div');
+    body.innerHTML = '<h2 id="modalTitle">' + p.name + '</h2><p class="source">' + p.seat +
+      ' · ' + money(p.gain/1e7,2,true) + ' crore</p>' +
+      '<table><thead><tr><th>Filing</th><th>Party</th><th>Result</th><th>Declared assets</th></tr></thead><tbody>' +
+      p.points.map(x => '<tr><td><a target="_blank" rel="noopener" href="' + sourceUrl(x) + '">' + x.year +
+        (x.year !== x.folder ? '¹' : '') + '</a></td><td>' + x.party + '</td><td>' + (x.won ? 'Won' : 'Lost') +
+        '</td><td>' + price(x.rupees) + '</td></tr>').join('') +
+      '</tbody></table><p class="small">Each year links to the original MyNeta record.' +
+      (p.points.some(x => x.year !== x.folder) ? ' ¹ By-election.' : '') + '</p>';
+    const notes = {
+      7330:'MyNeta’s linked Assembly declarations for Nagaraj begin in 2013. He also contested earlier elections.',
+      7674:'ADR flags a missing page for immovable assets in the 2008 filing. The increase may be overstated.',
+      7994:'The Hebbal filings list Suresh B S in 2018 and Suresha B S in 2023. Both record the same party, constituency and father’s name, with the age advancing five years.',
+      6018:'The last available Assembly filing is from 2018. No later value is assumed.'
+    };
+    if (notes[p.last.id]) {
+      const note = document.createElement('p');
+      note.className = 'small';
+      note.textContent = notes[p.last.id];
+      body.append(note);
+    }
+    showDialog(body);
+  }
+
+  $('sources').onclick = () => showDialog($('notes').content.cloneNode(true));
+  detail.querySelector('.close').onclick = () => detail.close();
+  detail.addEventListener('click', ev => {
+    const b = detail.getBoundingClientRect();
+    if (ev.target === detail && (ev.clientX < b.left || ev.clientX > b.right ||
+        ev.clientY < b.top || ev.clientY > b.bottom)) detail.close();
+  });
+  detail.addEventListener('close', () => {if (resumeAfter && !document.hidden) start();});
+
+  share.onclick = async () => {
+    const url = document.querySelector('link[rel=canonical]').href;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({title:document.title,url}); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      clearTimeout(shareTimeout);
+      icon(share,'copied');
+      text(share.querySelector('span'),'Copied');
+      text($('announcement'),'Link copied');
+      shareTimeout = setTimeout(() => {
+        icon(share,'share');
+        text(share.querySelector('span'),'Share');
+      },2100);
+    } catch {
+      const body = document.createElement('div');
+      body.innerHTML = '<h2 id="modalTitle">Share the race</h2><input readonly aria-label="Page link">';
+      const field = body.querySelector('input');
+      field.value = url;
+      showDialog(body);
+      field.select();
+    }
+  };
+  share.title = 'Share or copy the page link';
+
+  if (reduced.matches) seek(finish);
+  else {
+    render();
+    updateButtons();
+    autoplay = setTimeout(() => { if (!document.hidden && !detail.open) start(); },550);
+  }
+})();
